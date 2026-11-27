@@ -14,6 +14,7 @@ Before starting, read:
 ```bash
 npm ci
 npm run build
+npm test
 ```
 
 For a manual smoke run that does not write to Notion or send email:
@@ -24,7 +25,7 @@ DRY_RUN=true npm run digest
 
 **This smoke run still fetches external data** and may use the configured summarization service. Do not use it as a substitute for mocked automated tests.
 
-Vitest and Git hook automation are planned for `1.1.0`. When implemented, run the test scripts provided by `package.json` and install hooks using the repository installer. Check which scripts and hooks actually exist before relying on them.
+Use `npm run test:watch` during development and `npm run test:coverage` for the V8 coverage report. Use Node.js 20.19 or later within Node.js 20 to reproduce PR validation.
 
 ## Branches, commits and PRs
 
@@ -52,7 +53,7 @@ When the PR template is introduced, complete its Summary, Testing and Risk / Imp
 - Reuse `withRetry`, `fetchWithTimeout` and structured logging, isolating individual source failures.
 - Preserve UTC week selection, the safety cap, dry-run delivery protection and the ability to operate without Notion or a paid summary service.
 - Test with deterministic time and fixture/mocked HTTP, Notion, SMTP and summary responses. Automated tests must not call production services.
-- Once the test suite is in place, include relevant tests with every new feature or bug fix. Run `npm run build` and relevant available tests before requesting review.
+- Include relevant tests with every new feature or bug fix. Run `npm run build` and `npm test` before requesting review.
 
 ## Documentation responsibilities
 

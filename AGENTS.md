@@ -25,7 +25,7 @@ Also consult [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and 
 
 - Install: `npm ci`. Build: `npm run build`. Execute: `npm run digest` (build + start) or `npm run start` (already built). A `DRY_RUN=true npm run digest` smoke test makes network requests and is not an offline unit test.
 - `src/digest.ts` orchestrates; `src/sources/` fetches; `src/utils/` contains heuristics and resilient network helpers; `src/services/` wraps external integrations; `src/email/` renders and sends; `src/types.ts` defines shared types.
-- Automated Vitest tests, CI and repository-managed Git hooks are targeted for `1.1.0`. Check the actual repository state before claiming they are present. Once available, add or update tests for each behavior change and run the relevant checks.
+- Run `npm test` for the offline Vitest suite and `npm run test:coverage` for coverage. Add or update tests for behavior changes. The PR workflow builds and tests on Node.js 20.
 - Changes to Git-related tooling must use the same validation rules locally and in CI where practical. Local hooks provide immediate feedback; CI remains authoritative because hooks can be bypassed.
 
 ## Git and pull requests

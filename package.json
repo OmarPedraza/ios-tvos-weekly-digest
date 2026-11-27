@@ -9,7 +9,10 @@
   "scripts": {
     "build": "tsc",
     "digest": "npm run build && npm run start",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@notionhq/client": "^5.11.1",

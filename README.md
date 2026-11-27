@@ -32,7 +32,15 @@ npm run start        # execute previously built output
 DRY_RUN=true npm run digest
 ```
 
-**Dry run is not an offline mode:** source requests and configured summary API calls can still occur. Use mocked tests when network-free validation is required.
+Dry-run digest commands still fetch sources and may call the configured summary API. The Vitest suite uses mocked integrations and requires no credentials.
+
+```bash
+npm test                # run the suite once
+npm run test:watch      # rerun on changes
+npm run test:coverage   # report V8 coverage
+```
+
+The test toolchain requires Node.js 20.19+ on the Node 20 line. PR validation installs locked dependencies, builds, and runs the suite on Node.js 20.
 
 ## Environment configuration
 
@@ -80,8 +88,6 @@ More technical context:
 - [Release roadmap](docs/roadmap.md)
 - [Known issues](docs/known-issues.md)
 - [Instructions for coding agents](AGENTS.md)
-
-Automated tests, PR validation and repository-managed hooks are part of the planned `1.1.0` work; check `package.json` and `.github/workflows/` for their **actual current availability**.
 
 ## License
 
