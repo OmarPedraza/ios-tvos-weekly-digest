@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+root=$(git rev-parse --show-toplevel)
+subject=$(git stripspace --strip-comments < "$1" | sed -n '1p')
+"$root/.github/scripts/validate-standards.sh" subject "$subject"

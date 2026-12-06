@@ -34,7 +34,7 @@ Also consult [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and 
 - Use **the same Conventional Commit subject format** for commit subjects and PR titles: e.g. `feat: add fallback source`, `fix: handle invalid dates`, `chore(release): bump version to 1.1.0`, `release: v1.1.0`. A normal PR squash commit should adopt its PR title; production releases use the documented merge strategy.
 - Never commit directly to protected branches or merge, tag, publish or deploy without authorization.
 - `CODEOWNERS` can request maintainer review but is not conditional enforcement. A future trusted `validate-pr-approval` check should require maintainer approval for external/bot PRs while allowing maintainer-authored PRs without a self-review. Do not activate blanket mandatory code-owner approvals that would prevent maintainers from merging their own PRs.
-- When the pull request template is introduced, use its Summary, Testing, Risk / Impact and optional Additional Notes sections.
+- Use the pull request template’s Summary, Testing, Risk / Impact and optional Additional Notes sections.
 
 ## Keep documentation current
 

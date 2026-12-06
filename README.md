@@ -81,6 +81,8 @@ src/
 
 The project uses pull requests and the Git workflow documented in [`docs/branching-strategy.md`](docs/branching-strategy.md). Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for local development and validation.
 
+For development clones, run `./scripts/install-hooks.sh` after cloning to enable local Git validation. Run `./scripts/test-hooks.sh` to test the hooks independently.
+
 More technical context:
 
 - [Architecture](docs/architecture.md)
