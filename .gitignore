@@ -3,3 +3,5 @@
 digest.log
 dist
 node_modules
+
+coverage/

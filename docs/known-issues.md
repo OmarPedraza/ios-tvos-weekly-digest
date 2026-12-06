@@ -18,7 +18,6 @@ This file tracks actionable current or historically observed risks. Check recent
 
 ## Implementation gaps to verify
 
-- Vitest dependencies may be installed without committed tests, scripts or PR CI; this is part of `1.1.0` until verified merged.
 - The hooks, shared validator, `CODEOWNERS` and PR template are planned for the `1.1.0` automation PR, not assumed present today.
 - The conditional maintainer-approval status check, rulesets and Dependabot policy are planned for `1.1.1`.
 

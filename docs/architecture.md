@@ -52,4 +52,4 @@ The desired title convention resembles `YYYY - Week NN - DD/MM to DD/MM`. The cu
 - Helpers: `src/utils/`.
 - Build/runtime configuration: `package.json`, `tsconfig.json`, `.env.example`, `run-weekly-digest.sh`, `.github/workflows/weekly.yml`.
 
-Install using `npm ci`, build with `npm run build`, run with `npm run start` or `npm run digest`. Test external integrations with mocks and fixtures; use deterministic clocks for week-boundary tests. Update this document alongside implementation changes.
+Install using `npm ci`, build with `npm run build`, and run with `npm run start` or `npm run digest`. Run the Vitest suite with `npm test`; use `npm run test:coverage` for V8 coverage. The suite uses fixed clocks for date boundaries and mocks HTTP, Notion, and SMTP. Orchestration tests also stub summarization to validate delivery, failure isolation, the input cap, and concurrency. PR validation runs the build and tests on Node.js 20.
