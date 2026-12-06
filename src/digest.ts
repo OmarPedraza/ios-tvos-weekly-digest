@@ -12,7 +12,11 @@ import { logger } from "./utils/logger.js";
 import { scoreItem } from "./utils/scoring.js";
 import { sectionForItem } from "./utils/sections.js";
 import { extractTags } from "./utils/tags.js";
-import type { DigestItem } from "./types.js";
+import type {
+  DigestItem, 
+  SourceItem 
+} from "./types.js";
+import pLimit from "p-limit";
 
 const SOURCE_FETCHERS = [
   { name: "Reddit", run: fetchReddit },
@@ -20,9 +24,22 @@ const SOURCE_FETCHERS = [
   { name: "GitHub", run: fetchGitHub }
 ] as const;
 
+async function createDigestItem(sourceItem: SourceItem): Promise<DigestItem> {
+  const tags = extractTags(sourceItem);
+  return {
+    date: sourceItem.date,
+    score: scoreItem(sourceItem),
+    section: sectionForItem({ ...sourceItem, tags }),
+    source: sourceItem.source,
+    summary: await summarize(sourceItem.excerpt),
+    title: sourceItem.title,
+    url: sourceItem.url,
+    tags: tags
+  };
+}
+
 /**
- * Returns the previous calendar week's range
- * (Monday 00:00 → Sunday 23:59:59.999)
+ * Returns the previous calendar week's UTC range from Monday through Sunday.
  */
 function getPreviousWeekRange(now = new Date()) {
   const current = new Date(now.toISOString());
@@ -46,6 +63,9 @@ function getPreviousWeekRange(now = new Date()) {
   };
 }
 
+/**
+ * Fetches, filters, enriches, and delivers the weekly digest items.
+ */
 export async function generateDigest() {
   const startedAt = Date.now();
   logger.info("Digest started", { dryRun: config.dryRun });
@@ -101,20 +121,11 @@ export async function generateDigest() {
   const enrichmentStartedAt = Date.now();
   logger.info("Enrichment started", { count: limited.length });
 
+  const limit = pLimit(3);
   const enriched: DigestItem[] = await Promise.all(
-    limited.map(async item => {
-      const tags = extractTags(item);
-      return {
-        date: item.date,
-        score: scoreItem(item),
-        section: sectionForItem({ ...item, tags }),
-        source: item.source,
-        summary: await summarize(item.excerpt),
-        title: item.title,
-        url: item.url,
-        tags: tags
-      };
-    })
+    limited.map(item =>
+      limit(() => createDigestItem(item))
+    )
   );
 
   logger.info("Enrichment completed", {
@@ -160,6 +171,9 @@ export async function generateDigest() {
   });
 }
 
+/**
+ * Normalizes unknown failures into a log-friendly message.
+ */
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;
