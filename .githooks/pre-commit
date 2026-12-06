@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+# Check staged content only; keep commits fast.
+git diff --cached --check

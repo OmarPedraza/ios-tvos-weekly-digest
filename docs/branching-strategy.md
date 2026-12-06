@@ -81,7 +81,7 @@ For normal squash merges into `develop` or `release/*`, use the PR title as the 
 
 ## Pull request description and review
 
-Keep PRs focused. The repository's PR template, once introduced, requires:
+Keep PRs focused. The repository's PR template requires:
 
 1. **Summary** — what changed and why.
 2. **Testing** — actual checks performed, results or reasons checks were not run.
@@ -92,7 +92,7 @@ A PR-body validator should reject missing required sections, unchanged placehold
 
 ### Review ownership
 
-A future `.github/CODEOWNERS` entry will identify `@OmarPedraza` as the code owner to request reviews. **Review requests do not enforce approvals.** A future required, trusted `validate-pr-approval` status check must pass automatically when the PR is authored by the maintainer, but require a current valid approval from the maintainer when the author is anyone else, including a bot. All PRs must still pass build/tests and other required checks. Do not enable blanket native code-owner approval requirements that would make self-authored PRs unmergeable.
+The `.github/CODEOWNERS` entry identifies `@OmarPedraza` as the code owner to request reviews. **Review requests do not enforce approvals.** A future required, trusted `validate-pr-approval` status check must pass automatically when the PR is authored by the maintainer, but require a current valid approval from the maintainer when the author is anyone else, including a bot. All PRs must still pass build/tests and other required checks. Do not enable blanket native code-owner approval requirements that would make self-authored PRs unmergeable.
 
 When implementing this check, ensure it responds to new commits, reviews and dismissals; evaluates the current head safely; uses trusted code and minimum permissions; and does not run untrusted fork code in a privileged workflow. Do not mark the check required until both self-authored and external PR scenarios have been tested.
 
@@ -125,6 +125,6 @@ Version-bump commits must contain **only version-related changes**. No special n
 | Rulesets, dependency/security automation | GitHub settings and Dependabot | `1.1.1` |
 | Release/tag protection and optional automation | GitHub settings/workflows | Before production publishing, once checks are ready |
 
-Suggested assets: `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`, `.github/scripts/validate-standards.sh`, `scripts/install-hooks.sh`. Use a single source of truth for regex and validation semantics across hooks and CI. Hooks provide local feedback but can be bypassed, so build/test and policy CI remain authoritative. Apply **only existing, passing checks** as required ruleset statuses to avoid blocking all PRs.
+Repository assets: `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`, `.github/scripts/validate-standards.sh`, `scripts/install-hooks.sh`. The shared validator exposes `branch <name>` and `subject <subject>` commands for reuse by future policy CI. Install the executable hooks with `./scripts/install-hooks.sh`. Pre-commit checks staged whitespace; commit-msg validates the subject; pre-push validates destination branch names and builds/tests a clean checkout of the outgoing revision. Direct pushes to main/develop are rejected locally; remote protection remains a separate task. Run `./scripts/test-hooks.sh` to verify hook behavior without external services. Hooks provide local feedback but can be bypassed, so build/test and policy CI remain authoritative. Apply **only existing, passing checks** as required ruleset statuses to avoid blocking all PRs.
 
 When changing this policy, update the relevant instructions, roadmap and decision record **in the same PR**.

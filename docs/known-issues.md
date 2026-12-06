@@ -18,7 +18,7 @@ This file tracks actionable current or historically observed risks. Check recent
 
 ## Implementation gaps to verify
 
-- The hooks, shared validator, `CODEOWNERS` and PR template are planned for the `1.1.0` automation PR, not assumed present today.
+- Local Git hooks are opt-in per clone and can be bypassed; remote policy enforcement remains pending.
 - The conditional maintainer-approval status check, rulesets and Dependabot policy are planned for `1.1.1`.
 
 ## Incident triage
