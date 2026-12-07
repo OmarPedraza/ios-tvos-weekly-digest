@@ -1,0 +1,29 @@
+name: Trusted PR approval
+on:
+  workflow_run:
+    workflows: [PR approval signal]
+    types: [completed]
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 * * * *'
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+concurrency:
+  group: trusted-pr-approval
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate approval policy
+        run: node --test scripts/test-pr-approval.mjs
+      - name: Publish approval statuses
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/validate-pr-approval.mjs

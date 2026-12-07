@@ -1,0 +1,12 @@
+name: PR approval signal
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, closed, edited]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Reconcile approval from GitHub API"

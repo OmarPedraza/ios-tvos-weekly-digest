@@ -33,7 +33,7 @@ Also consult [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and 
 - Use `main` for released code and `develop` for integration. Work on short-lived branches, including `feat/`, `fix/`, `docs/`, `ci/` and `chore/`; these can target `develop` or an active `release/vX.Y.Z` branch as appropriate. See the **full** allowed branch flow in [`docs/branching-strategy.md`](docs/branching-strategy.md).
 - Use **the same Conventional Commit subject format** for commit subjects and PR titles: e.g. `feat: add fallback source`, `fix: handle invalid dates`, `chore(release): bump version to 1.1.0`, `release: v1.1.0`. A normal PR squash commit should adopt its PR title; production releases use the documented merge strategy.
 - Never commit directly to protected branches or merge, tag, publish or deploy without authorization.
-- `CODEOWNERS` can request maintainer review but is not conditional enforcement. A future trusted `validate-pr-approval` check should require maintainer approval for external/bot PRs while allowing maintainer-authored PRs without a self-review. Do not activate blanket mandatory code-owner approvals that would prevent maintainers from merging their own PRs.
+- `CODEOWNERS` can request maintainer review but is not conditional enforcement. The trusted `validate-pr-approval` workflow is designed to require maintainer approval for external/bot PRs while allowing maintainer-authored PRs without a self-review. Do not activate blanket mandatory code-owner approvals that would prevent maintainers from merging their own PRs.
 - Use the pull request template’s Summary, Testing, Risk / Impact and optional Additional Notes sections.
 
 ## Keep documentation current
