@@ -19,7 +19,7 @@ This file tracks actionable current or historically observed risks. Check recent
 ## Implementation gaps to verify
 
 - Local Git hooks are opt-in per clone and can be bypassed; PR policy CI complements them, but required remote status enforcement is a separate ruleset task.
-- The conditional maintainer-approval workflow requires default-branch deployment and live validation before ruleset adoption. Review events can be delayed or suppressed by PR workflow edits; scheduled reconciliation is a fallback, not atomic enforcement. Rulesets and Dependabot policy remain separate tasks.
+- The conditional maintainer-approval workflow requires default-branch deployment and live validation before ruleset adoption. Review events can be delayed or suppressed by PR workflow edits; manual reconciliation via `workflow_dispatch` is a fallback, not atomic enforcement. Rulesets and Dependabot policy remain separate tasks.
 
 ## Incident triage
 
