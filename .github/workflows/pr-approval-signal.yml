@@ -1,6 +1,6 @@
 name: PR approval signal
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review, closed, edited]
   pull_request_review:
     types: [submitted, edited, dismissed]
