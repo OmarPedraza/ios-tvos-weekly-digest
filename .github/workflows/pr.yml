@@ -33,3 +33,4 @@ jobs:
       - run: npm test
       - run: ./scripts/test-hooks.sh
       - run: node --test scripts/test-pr-policy.mjs
+      - run: node --test scripts/test-pr-approval.mjs
