@@ -15,6 +15,8 @@ This is the **adopted strategy for this repository**. Automated rules and workfl
 | `feat/*`, `fix/*`, `docs/*`, `ci/*`, `chore/*` | `develop` **or** `release/vX.Y.Z` | Squash |
 | `release/vX.Y.Z` | `main`; then propagate release-only changes to `develop` | Merge commit into `main`; back-merge safely preserving history/version |
 | `hotfix/*` | `main`; then propagate to `develop` and any affected active release | Merge commit into `main`; follow-up PR as appropriate |
+| `main` | `develop` (same repository, release back-merge only) | Merge commit |
+| Verified Dependabot branches | `develop` or `release/vX.Y.Z` | Squash |
 
 Do not push directly to `main`, `develop` or release branches. Work through focused PRs, wait for checks and delete short-lived branches after merge. Only one active release branch should exist for a given version. **Avoid merging an arbitrary `develop` branch into a release:** prefer scoped PRs so unfinished work is not accidentally shipped.
 
@@ -125,6 +127,14 @@ Version-bump commits must contain **only version-related changes**. No special n
 | Rulesets, dependency/security automation | GitHub settings and Dependabot | `1.1.1` |
 | Release/tag protection and optional automation | GitHub settings/workflows | Before production publishing, once checks are ready |
 
-Repository assets: `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`, `.github/scripts/validate-standards.sh`, `scripts/install-hooks.sh`. The shared validator exposes `branch <name>` and `subject <subject>` commands for reuse by future policy CI. Install the executable hooks with `./scripts/install-hooks.sh`. Pre-commit checks staged whitespace; commit-msg validates the subject; pre-push validates destination branch names and builds/tests a clean checkout of the outgoing revision. Direct pushes to main/develop are rejected locally; remote protection remains a separate task. Run `./scripts/test-hooks.sh` to verify hook behavior without external services. Hooks provide local feedback but can be bypassed, so build/test and policy CI remain authoritative. Apply **only existing, passing checks** as required ruleset statuses to avoid blocking all PRs.
+Repository assets: `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`, `.github/scripts/validate-standards.sh`, `scripts/install-hooks.sh`. The shared validator exposes `branch <name>` and `subject <subject>` commands used by both hooks and the `validate-pr-policy` CI job. Install the executable hooks with `./scripts/install-hooks.sh`. Pre-commit checks staged whitespace; commit-msg validates the subject; pre-push validates destination branch names and builds/tests a clean checkout of the outgoing revision. Direct pushes to main/develop are rejected locally; remote protection remains a separate task. Run `./scripts/test-hooks.sh` to verify hook behavior without external services. Hooks provide local feedback but can be bypassed, so build/test and policy CI remain authoritative. Apply **only existing, passing checks** as required ruleset statuses to avoid blocking all PRs.
 
 When changing this policy, update the relevant instructions, roadmap and decision record **in the same PR**.
+
+### PR policy check
+
+`validate-pr-policy` runs on PR creation, reopening, new commits, metadata edits and readiness changes. It reads the event JSON without shell interpolation, checks source and target branch flows, validates the PR title and all commits introduced relative to the base SHA, and requires the three populated template sections (HTML comments do not count). It checks version-only bump commits against both npm manifests and requires production PR titles to match the final manifest versions and, for release branches, the stable branch version.
+
+Dependabot's nonstandard branch names are allowed only for the verified `dependabot[bot]` author, of type Bot, in this repository. Its titles and commits must still be Conventional Commits; the maintainer must complete the required PR sections if absent from the generated body. No bot is exempt from build/test or future approval checks.
+
+Run `node --test scripts/test-pr-policy.mjs` for offline policy regression tests (including temporary Git histories). This check does not inspect the eventual merge method, merge commit subject or tag after publication; those remain release procedures and protection tasks. The workflow uses read-only PR CI and no production credentials. Require the check in rulesets only after it exists and passes on the intended targets.

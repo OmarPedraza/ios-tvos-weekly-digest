@@ -18,7 +18,7 @@ This file tracks actionable current or historically observed risks. Check recent
 
 ## Implementation gaps to verify
 
-- Local Git hooks are opt-in per clone and can be bypassed; remote policy enforcement remains pending.
+- Local Git hooks are opt-in per clone and can be bypassed; PR policy CI complements them, but required remote status enforcement is a separate ruleset task.
 - The conditional maintainer-approval status check, rulesets and Dependabot policy are planned for `1.1.1`.
 
 ## Incident triage
