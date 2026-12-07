@@ -2,11 +2,24 @@ name: PR validation
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
   contents: read
 
 jobs:
+  validate-pr-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node .github/scripts/validate-pr-policy.mjs
+
   build-and-test:
     runs-on: ubuntu-latest
     steps:
@@ -19,3 +32,4 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: ./scripts/test-hooks.sh
+      - run: node --test scripts/test-pr-policy.mjs

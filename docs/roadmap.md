@@ -5,7 +5,7 @@ This records **planned scope**, not proof of what has shipped. Verify current `p
 | Release | Scope | Verified starting point |
 | --- | --- | --- |
 | **1.1.0** | Vitest tests, CI, Git hooks and local validation; `CODEOWNERS` and PR template | Concurrency and JSDoc PRs #2/#3 merged. Vitest and PR build/test validation merged in PR #5; hooks and PR quality tooling are tracked in issue #6. |
-| **1.1.1** | Git policy checks, conditional review approvals, rulesets, Dependabot/security fixes | Process enforcement pending; existing Nodemailer major-upgrade PR requires review. |
+| **1.1.1** | Git policy checks, conditional review approvals, rulesets, Dependabot/security fixes | PR policy check tracked in issue #7; approval enforcement, rulesets and dependency automation remain separate tasks. Existing Nodemailer major-upgrade PR requires review. |
 | **1.2.0** | Gemini summarization | Verified baseline uses Hugging Face. |
 | **1.3.0** | Reddit degraded-mode improvements | 403s have been observed. |
 | **1.4.0** | Run and delivery failure alerts | Structured logs available. |

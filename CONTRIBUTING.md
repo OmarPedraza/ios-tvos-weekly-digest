@@ -45,9 +45,9 @@ release: v1.1.0
 
 Normal PRs into `develop` and release branches use squash merges; the PR title becomes the squash commit subject. Production release PRs into `main` use a merge commit. See the [branching strategy](docs/branching-strategy.md) for the exact allowed flows and versioning rules.
 
-Complete the PR template’s Summary, Testing and Risk / Impact sections; Additional Notes is optional. Keep PRs narrowly scoped. Avoid leaking credentials, private paths or identifying runtime information in comments, logs and screenshots.
+Complete the PR template’s Summary, Testing and Risk / Impact sections; Additional Notes is optional. CI checks these sections, branch flow, titles, introduced commit subjects and release version conventions in `validate-pr-policy`. Dependabot PRs also need populated sections and compliant titles. Keep PRs narrowly scoped. Avoid leaking credentials, private paths or identifying runtime information in comments, logs and screenshots.
 
-The installer sets the clone-local `core.hooksPath` to `.githooks` and refuses to overwrite a different configured path. Run it once per development clone (not on deployment-only clones). The hooks check staged whitespace, commit subjects and outgoing branch names; pushes require a clean checkout of the outgoing revision and run build and tests. Run `./scripts/test-hooks.sh` for offline hook regression tests. To uninstall, use `git config --local --unset core.hooksPath`.
+The installer sets the clone-local `core.hooksPath` to `.githooks` and refuses to overwrite a different configured path. Run it once per development clone (not on deployment-only clones). The hooks check staged whitespace, commit subjects and outgoing branch names; pushes require a clean checkout of the outgoing revision and run build and tests. Run `./scripts/test-hooks.sh` and `node --test scripts/test-pr-policy.mjs` for offline hook and policy regression tests. To uninstall, use `git config --local --unset core.hooksPath`.
 
 ## Code and testing practices
 
