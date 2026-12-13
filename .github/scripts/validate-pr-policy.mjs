@@ -44,12 +44,20 @@ export function validateBody(body) {
   }
 }
 
+function isSameRepository(pr) {
+  return pr.head.repo?.id === pr.base.repo?.id && pr.head.repo?.id != null;
+}
+
+function isVerifiedDependabot(pr) {
+  return pr.user?.login === "dependabot[bot]" && pr.user?.type === "Bot" &&
+    isSameRepository(pr) && /^dependabot\/[a-zA-Z0-9._/-]+$/.test(pr.head.ref);
+}
+
 export function validateMetadata(pr) {
   const source = pr.head.ref;
   const target = pr.base.ref;
-  const sameRepo = pr.head.repo?.id === pr.base.repo?.id && pr.head.repo?.id != null;
-  const bot = pr.user?.login === "dependabot[bot]" && pr.user?.type === "Bot" &&
-    sameRepo && /^dependabot\/[a-zA-Z0-9._/-]+$/.test(source);
+  const sameRepo = isSameRepository(pr);
+  const bot = isVerifiedDependabot(pr);
   const hotfix = source.startsWith("hotfix/");
   const release = releaseBranch.test(source);
   if (!(bot || (source === "main" && sameRepo))) check("branch", source);
@@ -103,7 +111,7 @@ export function validateCommits(base, head) {
 
 export function validatePullRequest(pr) {
   const version = validateMetadata(pr);
-  validateBody(pr.body);
+  if (!isVerifiedDependabot(pr)) validateBody(pr.body);
   validateCommits(pr.base.sha, pr.head.sha);
   if (version) {
     const manifest = readVersionAt(pr.head.sha, "package.json");

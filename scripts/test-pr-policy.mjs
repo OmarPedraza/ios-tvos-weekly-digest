@@ -39,7 +39,7 @@ test("Dependabot exception requires verified same-repository bot and compliant t
   assert.throws(() => validateMetadata({ ...example, title: "Bump nodemailer" }));
   assert.throws(() => validateMetadata({ ...example, base: { ...example.base, ref: "main" } }));
 });
-test("body sections require actual content, including for bots", () => {
+test("body sections require actual content when validated", () => {
   assert.doesNotThrow(() => validateBody(body));
   assert.doesNotThrow(() => validateBody(body.replaceAll("\n", "\r\n") + "\r\n## Additional Notes"));
   for (const invalid of [null, "", body.replace("Change policy", "<!-- What changed and why? -->"),
@@ -69,6 +69,17 @@ test("validate actual Git range, version-only bumps and production manifest", ()
     release.base.sha = base;
     release.head.sha = head;
     assert.doesNotThrow(() => validatePullRequest(release));
+    const bot = pr("dependabot/npm_and_yarn/nodemailer-10", "develop", "chore(deps): bump nodemailer", { login: "dependabot[bot]", type: "Bot" });
+    bot.base.sha = base;
+    bot.head.sha = head;
+    bot.body = "Bumps nodemailer from 8 to 10.";
+    assert.doesNotThrow(() => validatePullRequest(bot));
+    const human = { ...bot, user: { login: "contributor", type: "User" }, head: { ...bot.head, ref: "fix/update-dependency" } };
+    assert.throws(() => validatePullRequest(human), /Missing or incomplete PR section/);
+    assert.throws(() => validatePullRequest({ ...bot, title: "Bad title" }));
+    assert.throws(() => validatePullRequest({ ...bot, base: { ...bot.base, ref: "main" } }));
+    assert.throws(() => validatePullRequest({ ...bot, head: { ...bot.head, repo: { id: 2 } } }));
+    assert.throws(() => validatePullRequest({ ...bot, user: { login: "dependabot[bot]", type: "User" } }));
     assert.throws(() => validatePullRequest({ ...release, title: "release: v1.0.2", head: { ...release.head, ref: "release/v1.0.2" } }));
     writeVersion("1.0.2", { dependencies: { unexpected: "1.0.0" } });
     const dirty = commit("chore(release): bump version to 1.0.2");
@@ -76,6 +87,7 @@ test("validate actual Git range, version-only bumps and production manifest", ()
     writeFileSync("other.txt", "unexpected");
     const invalid = commit("invalid subject");
     assert.throws(() => validateCommits(dirty, invalid));
+    assert.throws(() => validatePullRequest({ ...bot, head: { ...bot.head, sha: invalid }, base: { ...bot.base, sha: dirty } }));
   } finally {
     process.chdir(previous);
     rmSync(directory, { recursive: true, force: true });
