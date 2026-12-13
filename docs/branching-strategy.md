@@ -20,7 +20,7 @@ This is the **adopted strategy for this repository**. Automated rules and workfl
 
 Do not push directly to `main`, `develop` or release branches. Work through focused PRs, wait for checks and delete short-lived branches after merge. Only one active release branch should exist for a given version. **Avoid merging an arbitrary `develop` branch into a release:** prefer scoped PRs so unfinished work is not accidentally shipped.
 
-GitHub repository-wide merge settings must permit both squash and merge commits. Use target-aware rulesets/review to enforce which method is appropriate.
+GitHub repository-wide merge settings must permit both squash and merge commits. Active target-aware rulesets enforce merge-only on `main` and squash-only on `release/v*`. Both squash and merge commits remain enabled on `develop` to permit history-preserving back-merges; use squash for ordinary changes.
 
 ## Branch naming
 
@@ -107,7 +107,7 @@ Follow SemVer and immutable tags (`v1.1.0`, `v1.2.0-rc.1`).
 3. Before production release, use a version-only `chore(release): bump version to X.Y.Z` commit if needed.
 4. Open the release PR to `main` with title `release: vX.Y.Z`. Merge using a **merge commit** with the same subject; tag that commit `vX.Y.Z`.
 5. Propagate any release-only changes back to `develop` through a PR, using a history-preserving method where necessary. After the release, optionally bump development version in a separate commit using `chore(release): bump version to X.Y.Z-dev` if that versioning approach is adopted.
-6. Delete the release branch after follow-up merges. Never move an existing release tag.
+6. Retain the protected release branch until all follow-up merges are complete. To clean up, the maintainer must explicitly authorize a narrowly scoped, temporary deletion exception for that specific branch and restore the rule immediately afterward. Never move an existing release tag.
 
 A production hotfix is prepared from `main` on `hotfix/*`, bumps the patch number, and is published with a release-style PR/merge commit subject and tag. Merge its fix back to integration (and any active release that needs it).
 
@@ -127,7 +127,18 @@ Version-bump commits must contain **only version-related changes**. No special n
 | Rulesets, dependency/security automation | GitHub settings and Dependabot | `1.1.1` |
 | Release/tag protection and optional automation | GitHub settings/workflows | Before production publishing, once checks are ready |
 
-Repository assets: `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`, `.github/scripts/validate-standards.sh`, `scripts/install-hooks.sh`. The shared validator exposes `branch <name>` and `subject <subject>` commands used by both hooks and the `validate-pr-policy` CI job. Install the executable hooks with `./scripts/install-hooks.sh`. Pre-commit checks staged whitespace; commit-msg validates the subject; pre-push validates destination branch names and builds/tests a clean checkout of the outgoing revision. Direct pushes to main/develop are rejected locally; remote protection remains a separate task. Run `./scripts/test-hooks.sh` to verify hook behavior without external services. Hooks provide local feedback but can be bypassed, so build/test and policy CI remain authoritative. Apply **only existing, passing checks** as required ruleset statuses to avoid blocking all PRs.
+Repository assets: `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`, `.github/scripts/validate-standards.sh`, `scripts/install-hooks.sh`. The shared validator exposes `branch <name>` and `subject <subject>` commands used by both hooks and the `validate-pr-policy` CI job. Install the executable hooks with `./scripts/install-hooks.sh`. Pre-commit checks staged whitespace; commit-msg validates the subject; pre-push validates destination branch names and builds/tests a clean checkout of the outgoing revision. Direct pushes to main/develop are rejected locally; active remote rulesets require PRs and prohibit force pushes and deletion on main, develop and release branches. Run `./scripts/test-hooks.sh` to verify hook behavior without external services. Hooks provide local feedback but can be bypassed, so build/test and policy CI remain authoritative. Apply **only existing, passing checks** as required ruleset statuses to avoid blocking all PRs.
+
+### Live rulesets
+
+| Target | Allowed merge methods | Required checks |
+| --- | --- | --- |
+| `main` | Merge commit | `build-and-test`, `validate-pr-policy`, `validate-pr-approval` |
+| `develop` | Squash; merge commit for back-merges | Same |
+| `release/v*` | Squash | Same (initial branch creation exempt from status checks) |
+| `v*` tags | Not applicable | Updates, force pushes and deletion prohibited; creation allowed |
+
+All three branch rulesets have no bypass actors, require PRs and resolved review conversations, and do not require native self-approval. All required checks are pinned to GitHub Actions. The tag ruleset protects existing stable and prerelease tags without blocking creation; tag provenance and the release merge subject remain maintainer responsibilities. Verify live settings under Settings → Rulesets before each release. Validate the first release-target and production-target PRs before merging; do not test destructive operations against production refs.
 
 When changing this policy, update the relevant instructions, roadmap and decision record **in the same PR**.
 
@@ -137,4 +148,4 @@ When changing this policy, update the relevant instructions, roadmap and decisio
 
 Dependabot's nonstandard branch names are allowed only for the verified `dependabot[bot]` author, of type Bot, in this repository. Its titles and commits must still be Conventional Commits; verified Dependabot PRs are exempt from the template-section requirement. No bot is exempt from build/test or future approval checks.
 
-Run `node --test scripts/test-pr-policy.mjs` for offline policy regression tests (including temporary Git histories). This check does not inspect the eventual merge method, merge commit subject or tag after publication; those remain release procedures and protection tasks. The workflow uses read-only PR CI and no production credentials. Require the check in rulesets only after it exists and passes on the intended targets.
+Run `node --test scripts/test-pr-policy.mjs` for offline policy regression tests (including temporary Git histories). This check does not inspect the eventual merge method, merge commit subject or tag after publication; those remain release procedures and protection tasks. The workflow uses read-only PR CI and no production credentials. The check is configured as required in the active branch rulesets; verify successful runs on new release and production targets before publishing.
