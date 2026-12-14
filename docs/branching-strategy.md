@@ -98,6 +98,12 @@ The `.github/CODEOWNERS` entry identifies `@OmarPedraza` as the code owner to re
 
 The approval implementation uses a permissionless `pull_request`/`pull_request_review` signal (avoiding the restricted `pull_request_target` event) and a separate `workflow_run` reconciler running trusted default-branch code. It reads current PRs and reviews from the API, requires the latest decisive maintainer review to approve the current head SHA, and publishes `validate-pr-approval` commit statuses. Manual reconciliation via `workflow_dispatch` is a fallback; no scheduled polling is used. Contributors may propose changes to review policies, which must be reviewed by the maintainer before merging. The privileged workflow never checks out PR code or consumes PR artifacts. Commit statuses are asynchronous and shared by PRs with the same head; all open PRs sharing a head must satisfy the policy. A PR can interfere with its review signal, and dismissal-to-status propagation is not atomic. Do not mark this check required until both live author scenarios, fork/Dependabot permissions, status provenance and dismissal handling have been verified; do not rely on it alone as an adversarial security boundary. The workflow must first be present on the default branch (`develop`).
 
+### Dependency updates
+
+`.github/dependabot.yml` schedules weekly (Monday) npm and GitHub Actions version updates, with at most three open version-update PRs per ecosystem. npm minor and patch version updates are grouped; major version updates remain separate for focused compatibility review. npm security updates are grouped separately, when GitHub can resolve a patched version. Security updates require the repository's Dependabot security-update setting to remain enabled and are not limited by the version-update PR cap.
+
+Both update types target the default branch (`develop`); do not specify `target-branch` so security-update customization also applies. Dependabot uses Conventional Commit subjects with the `chore` prefix and dependency scope. Keep the existing required checks and maintainer approval; review changelogs, install-script changes, compatibility with Node.js 20 and the full diff (including lockfile or workflow changes) before squash-merging. Review major upgrades even when included in a security group. Check Dependabot job logs and remaining alerts after merging the configuration; a security alert may remain unresolved if no compatible fix is available.
+
 ## Versioning and release lifecycle
 
 Follow SemVer and immutable tags (`v1.1.0`, `v1.2.0-rc.1`).

@@ -5,7 +5,7 @@ This records **planned scope**, not proof of what has shipped. Verify current `p
 | Release | Scope | Verified starting point |
 | --- | --- | --- |
 | **1.1.0** | Vitest tests, CI, Git hooks and local validation; `CODEOWNERS` and PR template | Concurrency and JSDoc PRs #2/#3 merged. Vitest and PR build/test validation merged in PR #5; hooks and PR quality tooling are tracked in issue #6. |
-| **1.1.1** | Git policy checks, conditional review approvals, rulesets, Dependabot/security fixes | PR policy check tracked in issue #7; conditional approval implementation is tracked in issue #8; Branch and tag rulesets are active; live validation on release and production targets remains pending (issue #9). Existing Nodemailer major-upgrade PR requires review. |
+| **1.1.1** | Git policy checks, conditional review approvals, rulesets, Dependabot/security fixes | PR policy check tracked in issue #7; conditional approval implementation is tracked in issue #8; Branch and tag rulesets are active; live validation on release and production targets remains pending (issue #9). Nodemailer upgrade PR #1 and test discovery fix PR #25 are merged; Dependabot configuration and remaining security alerts are tracked in issue #10. |
 | **1.2.0** | Gemini summarization | Verified baseline uses Hugging Face. |
 | **1.3.0** | Reddit degraded-mode improvements | 403s have been observed. |
 | **1.4.0** | Run and delivery failure alerts | Structured logs available. |
@@ -26,7 +26,7 @@ This records **planned scope**, not proof of what has shipped. Verify current `p
 - Validate branch prefixes/flows (including short-lived branches into active `release/vX.Y.Z`), commit/PR title format and required PR description sections in CI, sharing rules with local hooks.
 - Add trusted required `validate-pr-approval`: maintainer-authored PRs pass without an external approval; others, including bots, require a current maintainer approval. Ensure review/commit changes re-evaluate the check and external forks cannot run privileged code.
 - Configure target-aware protected-branch rulesets for `develop`, `main` and release branches; block direct/force pushes and unsafe deletion; require successful existing checks. Preserve squash into integration/release and merge commits for production publication.
-- Configure Dependabot for npm and Actions; investigate alerts and assess major dependency updates separately.
+- Configure Dependabot for weekly npm and Actions updates, grouped npm security fixes and grouped minor/patch version updates; review major upgrades and prioritize outstanding alerts. Verify generated PRs and job logs after merging the configuration.
 - Confirm the squash title defaults to the PR title, and production release PR title/merge commit/tag use `release: vX.Y.Z` / `vX.Y.Z` consistently.
 
 **Done when:** valid self-authored PRs are not blocked by self-approval requirements, external PRs need maintainer approval, and mandatory CI still applies to all authors.
