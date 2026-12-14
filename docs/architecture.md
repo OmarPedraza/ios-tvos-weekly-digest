@@ -4,7 +4,7 @@ This document describes the implementation verified on `develop` before the plan
 
 ## Runtime and pipeline
 
-The application is a one-shot TypeScript CLI, built using `tsc` and executed on Node.js 20+ with NodeNext ESM. It can run manually or under an external scheduler. The repository includes `run-weekly-digest.sh` and `.github/workflows/weekly.yml`; deployment-specific scheduling is not part of the application contract.
+The application is a one-shot TypeScript CLI, built using `tsc` and executed on Node.js 22.12+ (22.x), 24.x or 26.x LTS with NodeNext ESM. It can run manually or under an external scheduler. The repository includes `run-weekly-digest.sh` and `.github/workflows/weekly.yml`; deployment-specific scheduling is not part of the application contract.
 
 `src/index.ts` calls `generateDigest()` in `src/digest.ts`:
 
@@ -52,6 +52,6 @@ The desired title convention resembles `YYYY - Week NN - DD/MM to DD/MM`. The cu
 - Helpers: `src/utils/`.
 - Build/runtime configuration: `package.json`, `tsconfig.json`, `.env.example`, `run-weekly-digest.sh`, `.github/workflows/weekly.yml`.
 
-Install using `npm ci`, build with `npm run build`, and run with `npm run start` or `npm run digest`. Run the Vitest suite with `npm test`; use `npm run test:coverage` for V8 coverage. The suite uses fixed clocks for date boundaries and mocks HTTP, Notion, and SMTP. Orchestration tests also stub summarization to validate delivery, failure isolation, the input cap, and concurrency. PR validation runs the build and tests on Node.js 20, plus offline Git hook regression tests. Development clones can opt in to repository-managed hooks using `scripts/install-hooks.sh`; the hooks and PR policy CI share naming rules in `.github/scripts/validate-standards.sh`. The PR policy validator checks Git history and PR event metadata independently of application tests.
+Install using `npm ci`, build with `npm run build`, and run with `npm run start` or `npm run digest`. Run the Vitest suite with `npm test`; use `npm run test:coverage` for V8 coverage. The suite uses fixed clocks for date boundaries and mocks HTTP, Notion, and SMTP. Orchestration tests also stub summarization to validate delivery, failure isolation, the input cap, and concurrency. PR validation runs the build, tests and offline policy/hook checks on Node.js 22, 24 and 26; the existing required `build-and-test` check reports whether all matrix jobs succeeded. The weekly workflow and preferred local runtime use Node.js 26. Development clones can opt in to repository-managed hooks using `scripts/install-hooks.sh`; the hooks and PR policy CI share naming rules in `.github/scripts/validate-standards.sh`. The PR policy validator checks Git history and PR event metadata independently of application tests.
 
 The conditional approval workflow separates permissionless PR/review event signals from a trusted default-branch reconciler with read-only PR access and commit-status write access. The reconciler checks current head approvals from the API; no PR checkout, artifacts or application credentials are used. Run `node --test scripts/test-pr-approval.mjs` for offline regression tests. See the branching strategy for activation prerequisites and limitations.

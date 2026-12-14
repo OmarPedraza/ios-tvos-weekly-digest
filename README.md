@@ -14,8 +14,8 @@ The main pipeline lives in `src/digest.ts`. Individual collection failures are i
 
 ## Requirements
 
-- Node.js 20+
-- npm 10+
+- Node.js 22.12+ (22.x), 24.x or 26.x LTS; Node.js 26 recommended
+- npm 10+ compatible with the selected Node.js version
 
 ## Install and run
 
@@ -40,7 +40,7 @@ npm run test:watch      # rerun on changes
 npm run test:coverage   # report V8 coverage
 ```
 
-The test toolchain requires Node.js 20.19+ on the Node 20 line. PR validation installs locked dependencies, builds, and runs the suite on Node.js 20.
+The minimum Node.js version is 22.12 because of the locked test toolchain. PR validation installs locked dependencies, builds and runs the suite on the latest patches of Node.js 22, 24 and 26. The `.nvmrc` selects Node.js 26 for local development. Use the latest available security-patched release of your supported major.
 
 ## Environment configuration
 
@@ -60,7 +60,9 @@ Never commit credentials or real `.env` values. When Notion credentials are miss
 
 ## Scheduling
 
-The CLI runs once and exits, so it can be invoked manually or from any supported external scheduler. `run-weekly-digest.sh` is an optional wrapper that uses a lock and appends output to an ignored log. The repository also contains `.github/workflows/weekly.yml`. If using scheduled runs, **enable only the intended delivery path(s)** to avoid duplicate emails.
+The CLI runs once and exits, so it can be invoked manually or from any supported external scheduler. `run-weekly-digest.sh` is an optional wrapper that uses a lock and appends output to an ignored log. The repository also contains `.github/workflows/weekly.yml`, which uses Node.js 26 and `npm ci`. If using scheduled runs, **enable only the intended delivery path(s)** to avoid duplicate emails.
+
+When migrating an existing scheduler from Node.js 20, switch its PATH to the Node.js 26 installation (including its npm executable), verify `node -v` and `npm -v` in the scheduled environment, run `npm ci`, `npm run build`, `npm test` and a manual `DRY_RUN=true npm run digest` smoke test. Confirm the next normal scheduled execution succeeds before removing the old runtime; first verify that no other installed package or task still needs it.
 
 ## Repository layout
 
