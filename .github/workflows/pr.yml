@@ -17,16 +17,21 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "26"
       - run: node .github/scripts/validate-pr-policy.mjs
 
-  build-and-test:
+  test-node:
+    name: Test Node.js ${{ matrix.node-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["22", "24", "26"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
       - run: npm run build
@@ -40,3 +45,14 @@ jobs:
       - run: ./scripts/test-hooks.sh
       - run: node --test scripts/test-pr-policy.mjs
       - run: node --test scripts/test-pr-approval.mjs
+
+  build-and-test:
+    # Preserve the existing required status while requiring every matrix job.
+    if: ${{ always() }}
+    needs: test-node
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all supported Node.js versions to pass
+        env:
+          MATRIX_RESULT: ${{ needs.test-node.result }}
+        run: test "$MATRIX_RESULT" = success

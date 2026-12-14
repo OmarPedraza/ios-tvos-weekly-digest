@@ -4,7 +4,7 @@ Record **durable decisions** here, not transcripts, local Git state or personal 
 
 ## Adopted
 
-1. **Simple, free-to-run CLI.** Node.js >=20, npm >=10, strict TypeScript/NodeNext ESM and compiled JavaScript. Keep the runtime portable; do not require containers or paid infrastructure.
+1. **Simple, free-to-run CLI.** Supported even-numbered Node.js LTS majors 22.12+ (22.x), 24.x and 26.x, npm >=10 compatible with the selected runtime, strict TypeScript/NodeNext ESM and compiled JavaScript. Keep the runtime portable; do not require containers or paid infrastructure. Prefer Node.js 26 for deployment, keep type definitions on the oldest supported major, and validate every supported major in CI. Retire EOL runtime lines as part of dependency maintenance.
 2. **UTC weekly selection and source resilience.** Cover the previous full Monday–Sunday UTC week, isolate independent source failures, log actionable errors, use bounded retries/timeouts, cap the digest at 100 items and bound enrichment concurrency (currently 3).
 3. **Separate Notion database per week.** Find/create a weekly database beneath the configured parent, deduplicate by URL and keep email available if Notion is not configured. A global database or persistent week-ID map is deferred.
 4. **Optional summarization.** Preserve the local fallback and avoid mandatory expenditure. The source verified before `1.1.0` uses Hugging Face; migration to Gemini remains a planned change until implemented.

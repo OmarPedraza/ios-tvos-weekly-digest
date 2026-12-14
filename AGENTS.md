@@ -14,7 +14,7 @@ Also consult [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and 
 
 ## Engineering principles
 
-- Use Node.js >=20, npm >=10, strict TypeScript and NodeNext ESM. Source imports use `.js` extensions; compile via `npm run build` to `dist/`.
+- Use Node.js 22.12+ (22.x), 24.x or 26.x LTS (26 preferred), npm >=10 compatible with the runtime, strict TypeScript and NodeNext ESM. Source imports use `.js` extensions; compile via `npm run build` to `dist/`.
 - Preserve the previous complete **Monday–Sunday UTC week**, independent source failure handling, bounded timeouts/retries and concurrency, the 100-item safety cap and optional Notion persistence unless a scoped change explicitly revises them.
 - Keep the tool free to run. Do not introduce required paid services, containers or deployment-specific assumptions.
 - `DRY_RUN=true` prevents Notion writes and email sends, but can still fetch live sources and call the configured summarization provider. **Tests must mock external I/O.** Do not send real email or write real Notion data in CI.
@@ -25,7 +25,7 @@ Also consult [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and 
 
 - Install: `npm ci`. Build: `npm run build`. Execute: `npm run digest` (build + start) or `npm run start` (already built). A `DRY_RUN=true npm run digest` smoke test makes network requests and is not an offline unit test.
 - `src/digest.ts` orchestrates; `src/sources/` fetches; `src/utils/` contains heuristics and resilient network helpers; `src/services/` wraps external integrations; `src/email/` renders and sends; `src/types.ts` defines shared types.
-- Run `npm test` for the offline Vitest suite and `npm run test:coverage` for coverage. Add or update tests for behavior changes. The PR workflow builds and tests on Node.js 20.
+- Run `npm test` for the offline Vitest suite and `npm run test:coverage` for coverage. Add or update tests for behavior changes. The PR workflow builds and tests on Node.js 22, 24 and 26; the required `build-and-test` check aggregates their results. Keep Node type definitions aligned with the oldest supported major.
 - Changes to Git-related tooling must use the same validation rules locally and in CI where practical. Local hooks provide immediate feedback; CI remains authoritative because hooks can be bypassed.
 
 ## Git and pull requests
