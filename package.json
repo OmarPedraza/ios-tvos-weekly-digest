@@ -15,10 +15,10 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@notionhq/client": "^5.11.1",
+    "@notionhq/client": "^5.35.0",
     "dotenv": "^17.3.1",
     "node-fetch": "^3.3.2",
-    "nodemailer": "^10.1.4",
+    "nodemailer": "^10.6.6",
     "p-limit": "^4.0.0",
     "rss-parser": "^3.13.0"
   },
