@@ -26,7 +26,7 @@ DRY_RUN=true npm run digest
 
 **This smoke run still fetches external data** and may use the configured summarization service. Do not use it as a substitute for mocked automated tests.
 
-Use `npm run test:watch` during development and `npm run test:coverage` for the V8 coverage report. Use Node.js 20.19 or later within Node.js 20 to reproduce PR validation.
+Vitest discovers TypeScript test files only under `tests/` (`**/*.test.ts`), not compiled output under `dist/`. Use `npm run test:watch` during development and `npm run test:coverage` for the V8 coverage report. Use Node.js 20.19 or later within Node.js 20 to reproduce PR validation.
 
 ## Branches, commits and PRs
 
